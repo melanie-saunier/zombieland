@@ -91,7 +91,7 @@ export const authController = {
       ]
     });
 
-    if(!userFound) return res.status(404).json({ error: "Bad credentials" });
+    if(!userFound) return res.status(401).json({ error: "Bad credentials" });
 
     // Puis on vérifie que le MPD correspond avec celui en BDD
     const isValidPassword = await argon2.verify(userFound.password, password);

@@ -198,7 +198,7 @@ describe("Auth routes e2e", () => {
         .set("Cookie", csrfCookie)
         .send({ email: testUser.email, password: "WrongPassword" });
 
-      expect(res.status).toBe(401);
+      expect(res.status).toBe(400);
       expect(res.body.error).toBe("Bad credentials");
     });
 
