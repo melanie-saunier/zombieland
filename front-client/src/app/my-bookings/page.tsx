@@ -9,11 +9,17 @@ import Loader from "@/components/Loader";
 import EditBookingModal from "@/components/EditBookingModal";
 import CancelBookingModal from "@/components/CancelBookingModal";
 import { MAX_TICKETS_PER_BOOKING } from "@/utils/bookingUtils";
-import { csrfApi } from "@/api/csrf";
+import { useRouter } from "next/navigation";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+
 
 
 export default function MyBookingsPage() {
-  const { user, csrfToken } = useUserContext();
+  const { user, isLoading, csrfToken} = useUserContext();
+  // on vérifie si il y a un user avec la route /me si pas de user on redirige vers la home
+  useAuthGuard();
+
+  const router = useRouter();
   // État backend (structure BDD)
   // Cet état représente les données “brutes” venant du backend.
   const [myBookings, setmyBookings] = useState<IMyBookingWithTotalPrice[]>([]);
@@ -28,7 +34,6 @@ export default function MyBookingsPage() {
 
   // pour la modal d'annulation de réservation
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
-
 
   useEffect(() => {
     // chargement des reservations du users au chargement de la page
@@ -63,6 +68,7 @@ export default function MyBookingsPage() {
     };
     fetchMyBookings();
   }, [user?.id]);
+  
 
 
   // fonction pour soumission du formulaire de modification de la reservation
@@ -98,7 +104,7 @@ export default function MyBookingsPage() {
     setErrorForm(null);
 
     try {
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
       const updatedBooking = await bookingApi.updateMyBooking(selectedBooking.id, {
         visit_date: visitDateFormatted,
         nb_people,
@@ -131,7 +137,7 @@ export default function MyBookingsPage() {
     if (!selectedBooking) return;
 
     try {
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
       // Appel API pour annuler la réservation: passer le status à false
       const cancelledBooking = await bookingApi.cancelMyBooking(selectedBooking.id, token!);
 
@@ -156,7 +162,9 @@ export default function MyBookingsPage() {
       setErrorForm("Impossible d'annuler la réservation.");
     }
   }
-
+  if (isLoading) return <Loader />; // loader avant tout rendu
+  if (!user) return null; // redirection gérée par useAuthGuard
+  
   if (isLoadingMyBookings) {
     return (
       <div className="bg-radial from-[#961990] to-[#000000] min-h-screen flex items-center justify-center">
@@ -164,6 +172,7 @@ export default function MyBookingsPage() {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="bg-radial from-[#961990] to-[#000000] min-h-screen flex items-center justify-center">
@@ -174,6 +183,7 @@ export default function MyBookingsPage() {
       </div>
     );
   }
+
 
 
   return (

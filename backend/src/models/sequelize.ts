@@ -28,10 +28,16 @@ if (!dbUrl) {
 // Création d'une nouvelle instance Sequelize avec des paramètres
 export const sequelize = new Sequelize(dbUrl, {
   dialect: 'postgres',
-  logging: console.log,
+  logging: process.env.NODE_ENV !== "test" ? console.log : false,
   define: {
     underscored: true, // Utiliser le format snake_case pour les noms de colonnes
     createdAt: "created_at", // Nom de la colonne pour la date de création
     updatedAt: "updated_at", // Nom de la colonne pour la date de mise à jour 
-  }
+  },
+  dialectOptions: {
+    ssl: {
+      require: true,           // oblige SSL
+      rejectUnauthorized: false, // Render ne nécessite pas de certificat côté client
+    },
+  },
 });

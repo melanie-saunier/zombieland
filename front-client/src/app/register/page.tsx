@@ -5,25 +5,41 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { authApi } from "@/api/auth";
 import useUserContext from "@/context/useUserContext";
-import { csrfApi } from "@/api/csrf";
 import { useRouter } from "next/navigation";
+<<<<<<< HEAD
 import { Eye, EyeOff } from "lucide-react";
+=======
+import Loader from "@/components/Loader";
+>>>>>>> develop
 
 export default function RegisterPage() {
   // pour faire un focus sur le premier input(input email)lorsque l'on arrive sur la page
   const inpuRef = useRef<HTMLInputElement>(null);
 
-  const { csrfToken } = useUserContext();
+  const { csrfToken, user, isLoading} = useUserContext();
 
   const router = useRouter();
   
   // pour les messages d’erreur ou de succès
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+<<<<<<< HEAD
   // State pour montrer ou masquer les mots de passe
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   
+=======
+  
+  useEffect(() => {
+  // tant que le contexte charge, on ne fait rien
+  if (isLoading) return;
+
+  // si l'utilisateur est déjà connecté → on le vire
+  if (user) {
+    router.replace("/"); // redirection vers home
+  }
+}, [user, isLoading, router]);
+>>>>>>> develop
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors([]);
@@ -80,7 +96,7 @@ export default function RegisterPage() {
 
     const data = {email, firstname, lastname, password, confirmedPassword };
     try {
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
       
       const user = await authApi.register(data, token!);
 
@@ -91,6 +107,7 @@ export default function RegisterPage() {
       setSuccessMessage("Inscription réussie ! Redirection en cours...");
 
       setTimeout(() => router.push("/login"), 2000);
+
     } catch(e) {
       // Gestion des erreurs (ex: 401 Unauthorized)
       console.log("Erreur lors du login :", e);
@@ -107,6 +124,8 @@ export default function RegisterPage() {
   useEffect(() => {
     inpuRef.current?.focus();
   }, []);
+
+  if(isLoading) return <Loader />;
 
   return(
     <div className="relative bg-[url('/images/background.png')] bg-no-repeat bg-cover bg-center min-h-[600px] md:min-h-screen p-4 md:p-8">
@@ -195,7 +214,7 @@ export default function RegisterPage() {
           {errors.length > 0 && (
             <div className="w-fit p-4 my-4 mx-auto bg-red-900/70 border-2 border-red-500 rounded-lg shadow-[0_0_12px_0_rgba(255,0,0,0.3)]" role="alert">
               {errors.map((err) => (
-                <p key={err} className="text-red-300 text-sm space-y-1 text-center">{err}</p>
+                <p key={err} role="alert" className="text-red-300 text-sm space-y-1 text-center">{err}</p>
               ))}
             </div>
           )}

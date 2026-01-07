@@ -14,8 +14,7 @@ import { bookingApi } from "@/api/booking";
 import Loader from "@/components/Loader";
 import { pricesApi } from "@/api/prices";
 import { IPrice } from "@/@types/price";
-import { csrfApi } from "@/api/csrf";
-
+import { useAuthGuard } from "@/hooks/useAuthGuard";
 
 /**
  * Composant principal : BookingPage
@@ -26,7 +25,9 @@ import { csrfApi } from "@/api/csrf";
  *  - validation et soumission
  */
 export default function BookingPage() {
-  const { user, csrfToken } = useUserContext(); // On récupère l'état de connexion
+  const { user, isLoading, csrfToken} = useUserContext(); // On récupère l'état de connexion
+  // on vérifie si il y a un user avec la route /me si pas de user on redirige vers la home
+  useAuthGuard();
 
   const today = new Date(); // Préparation d'une référence à la date du jour
   today.setHours(0, 0, 0, 0); // On met l'heure à 00:00 pour éviter le décalage horaire
@@ -105,6 +106,7 @@ export default function BookingPage() {
 
     fetchTicketPrice(); // Appel de la fonction dès le premier rendu
   }, []);
+
 
   /**
    * handleCalendarChange : appelée quand l’utilisateur choisit une nouvelle date
@@ -215,7 +217,7 @@ export default function BookingPage() {
     setErrors([]);
 
     try {
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
 
       await bookingApi.createBooking({
         visit_date: bookingData.visit_date, 
@@ -272,6 +274,8 @@ export default function BookingPage() {
   const errorTranslations: Record<string, string> = {
     "A booking already exists for this date with active status": "Vous avez déjà une réservation confirmée à cette date. Vous pouvez la modifier dans l'onglet Mes réservations",
   };
+  if (isLoading) return <Loader />; // loader avant tout rendu
+  if (!user) return null; // redirection gérée par useAuthGuard
 
   return (
     <section className="bg-radial from-[#961990] to-[#000000] min-h-screen p-4 md:p-8">
@@ -314,10 +318,10 @@ export default function BookingPage() {
               Détails de ta réservation
                 </h2>
 
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="flex flex-col md:flex-row justify-around gap-6">
               
                   {/* Calendrier */}
-                  <div className="flex flex-col gap-2">
+                  <div className="w-full md:w-1/2 flex flex-col gap-2">
                     <label 
                       htmlFor="booking-calendar"
                       className="text-lg text-primary-200 font-semibold"
@@ -345,7 +349,7 @@ export default function BookingPage() {
                   </div>
 
                   {/* Nombre de billets + Total */}
-                  <div className="flex flex-col gap-6">
+                  <div className="w-full md:w-1/2 flex flex-col gap-6">
                     <div className="flex flex-col gap-3">
                       <label 
                         htmlFor="ticket-count"

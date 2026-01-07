@@ -10,6 +10,8 @@ import { emailSchema, resetPasswordBodySchema, tokenParamSchema } from "../schem
 import crypto from "crypto";
 import { sendEmail } from "../utils/sendEmail";
 
+const isProd = process.env.NODE_ENV === "production";
+
 export const authController = {
   // controller pour créer un compte 
   /**
@@ -89,24 +91,25 @@ export const authController = {
       ]
     });
 
-    if(!userFound) return res.status(401).json({ error: "Bad credentials" });
+    if(!userFound) return res.status(404).json({ error: "Bad credentials" });
 
     // Puis on vérifie que le MPD correspond avec celui en BDD
     const isValidPassword = await argon2.verify(userFound.password, password);
 
      // Si les 2 passwords ne correspondent pas, on renvoie une erreur 400
-    if(!isValidPassword) return res.status(401).json({ error: "Bad credentials" });
+    if(!isValidPassword) return res.status(400).json({ error: "Bad credentials" });
     
     // On définit "roleName" avec le role de notre userFound. Si c'est undefined, ça sera "member" par défaut
     const roleName = userFound.role?.name || "member"; 
     // On génère notre JWT en incluant le userID et le nom du rôle de l'utilisateur qu'on vient de créer (ou "member" par défaut)
     const token = generateAccessToken({ userId: userFound.id, role: roleName});
+    res.setHeader("Cache-Control", "no-store");
 
     // On place notre token dans un cookie httpOnly
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,  // TODO: mettre à true en production: en HTTPS
-      sameSite: "lax", // mettre strict si front et back sur meme domaine
+      secure: isProd,  // TODO: mettre à true en production: en HTTPS
+      sameSite: isProd ? "none" : "lax", // mettre strict si front et back sur meme domaine
       maxAge: 3 * 60 * 60 * 1000, // 3 heures
     }); 
 
@@ -123,6 +126,8 @@ export const authController = {
    * @param res 
    */
   async getCurrentUser(req: AuthRequest, res: Response) {
+      // Empêche le cache navigateur pour cette route
+  res.setHeader("Cache-Control", "no-store");
     // on récupère le user grâce à l'id stocké la request
     const user = await User.findByPk(req.user!.id, {
       attributes: { exclude: ["password"] }, // on enlève le password
@@ -233,8 +238,9 @@ export const authController = {
     // on détruit le cookie qui contient le token
     res.clearCookie("token", {
       httpOnly: true,
-      secure: false, // TODO: mettre true en prod en HTTPS
-      sameSite: "lax",
+      secure: isProd,  // TODO: mettre à true en production: en HTTPS
+      sameSite: isProd ? "none" : "lax", // mettre strict si front et back sur meme domaine
+
     });
     res.status(200).json({"message": "Logged out"});
   }, 

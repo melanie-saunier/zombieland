@@ -11,7 +11,9 @@ import useUserContext from "@/context/useUserContext";
 import { authApi } from "@/api/auth";
 import { IUser } from "@/@types/user";
 import Loader from "@/components/Loader";
-import { csrfApi } from "@/api/csrf";
+import { useRouter } from "next/navigation";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+
 
 /**
  * Composant principal : ProfilePage
@@ -22,7 +24,10 @@ import { csrfApi } from "@/api/csrf";
  *  - Les messages d’erreur et de succès
  */
 export default function ProfilePage() {
-  const { user, setUser, csrfToken } = useUserContext();
+  const { user, isLoading, setUser, csrfToken } = useUserContext();
+  useAuthGuard();
+
+  const router = useRouter();
   // state pour stocker les données éditées temporairement
   const [editedUser, setEditedUser] = useState<IUser>({
     id: 0,
@@ -49,13 +54,26 @@ export default function ProfilePage() {
     show: { oldPassword: false, newPassword: false, confirmedPassword: false }, // Gère l'affichage/masquage des mots de passe
     errors: [], // Liste d'erreurs liées au formulaire mot de passe
   });
+  useEffect(() => {
+    const fetchUser = async () => {
+      const currentUser = await authApi.getCurrentUser();
+      if (!currentUser) {
+        // Si pas d'utilisateur, redirection vers login
+        router.push("/login");
+      } else {
+        setUser(currentUser);
+      }
+    };
 
+    fetchUser();
+  }, [router]);
   // Quand le user du contexte change (login, refresh, etc.), on met à jour le local
   useEffect(() => {
     if (user) {
       setEditedUser(user);
     }
   }, [user]);
+
 
   // Fonction appelée quand l'utilisateur clique sur "Sauvegarder" pour sauvegarder les modifications de son profil (hors password)
   const handleUpdateSubmit = async (e: React.FormEvent) => {
@@ -77,7 +95,7 @@ export default function ProfilePage() {
     try {
       setError(null); // Réinitialise les erreurs
 
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
       
       // fetch vers l'API pour modifier les infos utilisateur
       const user = await authApi.updateMe({firstname: editedUser.firstname, lastname: editedUser.lastname, email: editedUser.email}, token!);
@@ -137,7 +155,7 @@ export default function ProfilePage() {
     }
 
     try {
-      const token = csrfToken || await csrfApi.getCsrfToken();
+      const token = csrfToken //|| await csrfApi.getCsrfToken();
 
       // fetch vers l'api pour modifier le mot de passe
       await authApi.updatePassword({oldPassword: passwordState.oldPassword, newPassword: passwordState.newPassword, confirmedPassword: passwordState.confirmedPassword}, token!);
@@ -162,11 +180,8 @@ export default function ProfilePage() {
     }
   };
 
- 
-  if (!user) return (
-    <div className="h-100 flex flex-col justify-center items-center m-4">
-      <Loader /> 
-    </div> ); // chargement des données utilisateur
+  if (isLoading) return <Loader />; // loader avant tout rendu
+  if (!user) return null; // redirection gérée par useAuthGuard
 
   return (
     // SECTION PRINCIPALE — englobe toute la page profil
