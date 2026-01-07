@@ -239,7 +239,7 @@ export const bookingController = {
       ],  
     });
 
-    // existe t'il des bookings pour cette utilisateur ?
+    // existe t'il des bookings pour cet utilisateur ?
     if(!bookings) return res.status(404).json({ message: `The user with the id: ${id} has no bookings`});
 
     // retourner la liste

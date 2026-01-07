@@ -62,7 +62,7 @@ export const authController = {
     delete user.password;
 
     // Je renvoie les informations de l'utilisateur
-    res.json(user);
+    res.status(201).json(user);
   },
 
   /**
