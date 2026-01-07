@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/api/auth";
-
+import { Eye, EyeOff } from "lucide-react";
 import useUserContext from "../../context/useUserContext";
-import { csrfApi } from "@/api/csrf";
+import Loader from "@/components/Loader";
+
 
 export default function LoginPage() {
   // pour faire un focus sur le premier input(input email) lorsque l'on arrive sur la page
@@ -16,16 +17,26 @@ export default function LoginPage() {
   const router = useRouter();
 
   // Récupération des fonctions du contexte utilisateur
-  const { login, csrfToken } = useUserContext();
+  const {isLoading, user, login, csrfToken } = useUserContext();
+  const [justLoggedIn, setJustLoggedIn] = useState(false); //permet de savoir si le user vient de se connecter (si true, il vient de se connecter, si false, il est déjà connecté et essaye d'accèder à la page login et doit etre stoppé et renvoyé vers la home)
+
 
   // State pour gérer l'affichage des messages d'erreur et de succès
   const [error, setError] = useState<null | string>(null);
   const [success, setSuccess] = useState<null | string>(null);
+  // State pour montrer ou masquer le mot de passe
+  const [showPassword, setShowPassword] = useState(false);
   
   // Focus automatique sur le champ email au montage du composant
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+useEffect(() => {
+  if (isLoading) return;          // on attend le contexte
+  if (user && !justLoggedIn) {    // si connecté *et* pas juste connecté ici
+    router.replace("/");          // redirection immédiate pour les visiteurs déjà connectés
+  }
+}, [isLoading, user, justLoggedIn, router]);
 
   /**
    * Vérifie les identifiants saisis
@@ -45,7 +56,7 @@ export default function LoginPage() {
 
       // On met à jour le context user 
       login(user);
-
+      setJustLoggedIn(true);
 
       // Message de succès
       setSuccess(`Bienvenue ${user.firstname} ! Tu vas être redirigé·e vers la page d'accueil.`);
@@ -55,6 +66,7 @@ export default function LoginPage() {
       setTimeout(() => {
         router.push("/"); // redirection vers la home
       }, 2000);
+
 
     } catch (e) {
       // Gestion des erreurs (ex: 401 Unauthorized)
@@ -69,6 +81,8 @@ export default function LoginPage() {
      
     }
   };
+  if (isLoading) return <Loader />;             // tant que contexte non chargé
+  if (user && !justLoggedIn) return <Loader />; // déjà connecté → loader (redirection en cours)
 
   return(
     <div className="relative flex flex-col justify-center bg-[url('/images/background.png')] bg-no-repeat bg-cover bg-center min-h-[500px] md:min-h-screen p-4 md:p-8">
@@ -113,15 +127,30 @@ export default function LoginPage() {
             />
           </div>
           {/* Champ Mot de passe */}
-          <div className="flex flex-col w-64 md:w-80">
+          <div className="flex flex-col w-64 md:w-80 relative">
             <label htmlFor="password" className="font-bold">Mot de passe</label>
             <input 
-              type="password" 
+              type={showPassword ? "text" : "password"} // change selon le state
               name="password" 
               id="password" 
               className="input_style" 
               required/>
-          </div>
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-primary-300 hover:text-primary-200"
+              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+              >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+              {/* Lien mot de passe oublié */}
+              <Link 
+                href="/forgot-password" 
+                className="mt-2 text-sm text-primary-300 hover:text-primary-200 underline self-end"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
           {/* Bouton de soumission */}
           {!success && (
             <button type="submit" className="button_booking m-2 p-2 md:m-4 md:py-4 md:px-12 font-bold">

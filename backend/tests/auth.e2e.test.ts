@@ -63,7 +63,7 @@ describe("Auth routes e2e", () => {
 
         const data = res.body as AuthResponse;
 
-        expect(res.status).toBe(200);
+        expect(res.status).toBe(201);
         expect(data.email).toBe(testUser.email);
         expect(data).not.toHaveProperty("password");
       });
@@ -152,7 +152,7 @@ describe("Auth routes e2e", () => {
           .send(testUser);
 
         expect(res.status).toBe(403);
-        expect(res.body.error).toBe("Missing CSRF token ");
+        expect(res.body.error).toBe("Missing CSRF token");
       });
 
       it("should fail if missing CSRF secret", async () => {
@@ -209,7 +209,7 @@ describe("Auth routes e2e", () => {
         .set("Cookie", csrfCookie)
         .send({ email: "unknown@example.com", password: "Password123!" });
 
-      expect(res.status).toBe(404);
+      expect(res.status).toBe(401);
       expect(res.body.error).toBe("Bad credentials");
     });
 
@@ -242,7 +242,7 @@ describe("Auth routes e2e", () => {
         .send({email: testUser.email, password: testUser.password });
 
       expect(res.status).toBe(403);
-      expect(res.body.error).toBe("Missing CSRF token ");
+      expect(res.body.error).toBe("Missing CSRF token");
     });
 
     it("should fail if missing CSRF secret", async () => {
@@ -323,7 +323,7 @@ describe("Auth routes e2e", () => {
         .set("Cookie", withCookies());
 
       expect(res.status).toBe(403);
-      expect(res.body.error).toBe("Missing CSRF token ");
+      expect(res.body.error).toBe("Missing CSRF token");
     });
 
     it("should fail if missing CSRF secret", async () => {
@@ -418,7 +418,7 @@ describe("Auth routes e2e", () => {
         });
 
       expect(res.status).toBe(403);
-      expect(res.body.error).toBe("Missing CSRF token ");
+      expect(res.body.error).toBe("Missing CSRF token");
     });
 
     it("should fail if missing CSRF secret", async () => {
@@ -546,7 +546,7 @@ describe("Auth routes e2e", () => {
         });
 
       expect(res.status).toBe(403);
-      expect(res.body.error).toBe("Missing CSRF token ");
+      expect(res.body.error).toBe("Missing CSRF token");
     });
 
     it("should fail if missing CSRF secret", async () => {

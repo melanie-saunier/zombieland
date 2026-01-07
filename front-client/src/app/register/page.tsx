@@ -5,23 +5,35 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { authApi } from "@/api/auth";
 import useUserContext from "@/context/useUserContext";
-import { csrfApi } from "@/api/csrf";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
+import Loader from "@/components/Loader";
 
 export default function RegisterPage() {
   // pour faire un focus sur le premier input(input email)lorsque l'on arrive sur la page
   const inpuRef = useRef<HTMLInputElement>(null);
 
-  const { csrfToken } = useUserContext();
+  const { csrfToken, user, isLoading} = useUserContext();
 
   const router = useRouter();
   
-
   // pour les messages d’erreur ou de succès
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  // State pour montrer ou masquer les mots de passe
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   
   
+  useEffect(() => {
+  // tant que le contexte charge, on ne fait rien
+  if (isLoading) return;
+
+  // si l'utilisateur est déjà connecté → on le vire
+  if (user) {
+    router.replace("/"); // redirection vers home
+  }
+}, [user, isLoading, router]);
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors([]);
@@ -89,6 +101,7 @@ export default function RegisterPage() {
       setSuccessMessage("Inscription réussie ! Redirection en cours...");
 
       setTimeout(() => router.push("/login"), 2000);
+
     } catch(e) {
       // Gestion des erreurs (ex: 401 Unauthorized)
       console.log("Erreur lors du login :", e);
@@ -105,6 +118,8 @@ export default function RegisterPage() {
   useEffect(() => {
     inpuRef.current?.focus();
   }, []);
+
+  if(isLoading) return <Loader />;
 
   return(
     <div className="relative bg-[url('/images/background.png')] bg-no-repeat bg-cover bg-center min-h-[600px] md:min-h-screen p-4 md:p-8">
@@ -153,23 +168,41 @@ export default function RegisterPage() {
               required
             />
           </div>
-          <div className="flex flex-col w-64 md:w-80">
+          <div className="flex flex-col w-64 md:w-80 relative">
             <label htmlFor="password" className="font-bold">Mot de passe</label>
             <input 
-              type="password" 
+              type={showPassword ? "text" : "password"}
               name="password" 
               id="password" 
               className="input_style" 
-              required/>
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(prev => !prev)}
+              className="absolute right-2 top-2/3 -translate-y-1/2 text-primary-300 hover:text-primary-200"
+              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
           </div>
-          <div className="flex flex-col w-64 md:w-80">
+          <div className="flex flex-col w-64 md:w-80 relative">
             <label htmlFor="confirmation" className="font-bold">Confirmation du mot de passe</label>
-            <input  
-              type="password" 
+            <input 
+              type={showConfirmation ? "text" : "password"}
               name="confirmation" 
               id="confirmation" 
-              className="input_style" 
-              required/>
+              className="input_style pr-10"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmation(prev => !prev)}
+              className="absolute right-2 top-2/3 -translate-y-1/2 text-primary-300 hover:text-primary-200"
+              aria-label={showConfirmation ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            >
+              {showConfirmation ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
           </div>
           {/* si message d'erreur  */}
           {errors.length > 0 && (
