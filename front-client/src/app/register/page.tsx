@@ -6,11 +6,8 @@ import Link from "next/link";
 import { authApi } from "@/api/auth";
 import useUserContext from "@/context/useUserContext";
 import { useRouter } from "next/navigation";
-<<<<<<< HEAD
 import { Eye, EyeOff } from "lucide-react";
-=======
 import Loader from "@/components/Loader";
->>>>>>> develop
 
 export default function RegisterPage() {
   // pour faire un focus sur le premier input(input email)lorsque l'on arrive sur la page
@@ -23,12 +20,10 @@ export default function RegisterPage() {
   // pour les messages d’erreur ou de succès
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-<<<<<<< HEAD
   // State pour montrer ou masquer les mots de passe
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   
-=======
   
   useEffect(() => {
   // tant que le contexte charge, on ne fait rien
@@ -39,7 +34,6 @@ export default function RegisterPage() {
     router.replace("/"); // redirection vers home
   }
 }, [user, isLoading, router]);
->>>>>>> develop
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors([]);
