@@ -31,9 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr">
+    <html 
+      lang="fr"
+      className={`${montserrat.variable} ${barlow.variable} antialiased flex flex-col min-h-screen`}
+    >
       <body
-        className={`${montserrat.variable} ${barlow.variable} antialiased flex flex-col min-h-screen`}
       >
         <UserContextProvider>
           {/* header mobile */}

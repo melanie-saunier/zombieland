@@ -102,6 +102,14 @@ useEffect(() => {
             e.preventDefault(); // Empêche le rechargement de la page
             setError(null); // Reset des messages d'erreur
             const formData = new FormData(e.currentTarget);
+
+            const honeypot = formData.get("honeypot") as string;
+
+            if (honeypot) {
+              // Formulaire soumis par un bot → ne rien faire ou afficher une erreur
+              setError("Formulaire invalide");
+              return;
+            }
             const email = formData.get("email") as string;
             const password = formData.get("password") as string;
             checkCrendentials(email, password); // Vérification des identifiant
